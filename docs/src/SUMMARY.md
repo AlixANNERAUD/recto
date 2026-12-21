@@ -55,3 +55,4 @@
 - [How quotas work](explanation/quotas.md)
 - [How printing from devices works](explanation/devices.md)
 - [Security model](explanation/security.md)
+- [Compared with a CUPS and scanservjs setup](explanation/compared-with-other-setups.md)
