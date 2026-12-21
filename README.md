@@ -39,7 +39,7 @@ management for a handful of printers.
     recto 0.1.4 in a browser, in real time (<a href="docs/src/images/demonstration.webm">WebM</a>).
     No physical device is attached: the printers are two CUPS-PDF virtual printers, which write
     PDF files, and the scanner is SANE's <code>test</code> backend, which returns a test pattern.
-    This is the setup of the <a href="https://alixanneraud.github.io/recto/tutorials/first-print-and-scan.html">first print and scan tutorial</a>.
+    This is the same kind of setup as in the <a href="https://alixanneraud.github.io/recto/tutorials/first-print-and-scan.html">first print and scan tutorial</a>.
   </sub>
 </p>
 
@@ -221,12 +221,20 @@ CUPS container in both and virtual devices, recto 0.1.4 against scanservjs 3.3.0
 | --- | --- | --- |
 | Containers, with CUPS | 2 | 2 |
 | recto or scanservjs image, compressed download | 60.5 MB | 212.1 MB |
-| Memory 60 s after start, with CUPS | 21 to 41 MiB | 34 to 81 MiB |
+| Memory 60 s after the web interface answers, with CUPS | 21 to 41 MiB | 34 to 81 MiB |
 | Prints from the web page | Yes | No |
 | Sign-in, prices and quotas | Yes | Not documented |
 
-The times to start are close. The method, the versions, the figures that are not measured and
-the commands to repeat it are in
+The times to start are close. The machine was loaded (load average 9 to 16), so the times are
+upper bounds. The unpacked size is 158.6 MB for recto and 645.8 MB for scanservjs.
+
+scanservjs does more than recto in some places. It writes text with OCR (Tesseract), applies
+filters, collates double-sided scans, has 15 interface languages (recto has 2), publishes `armv7`
+images (recto ships `amd64` and `arm64`) and describes its API with OpenAPI. It does not print from
+the web page: a custom pipeline can run `lp`.
+
+The method, the versions, the compose file of the scanservjs setup, the figures that are not
+measured and the commands to repeat it are in
 [Compared with a CUPS and scanservjs setup](https://alixanneraud.github.io/recto/explanation/compared-with-other-setups.html).
 
 ## Development
