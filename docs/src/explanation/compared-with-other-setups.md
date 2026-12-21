@@ -42,10 +42,10 @@ It is not a complete comparison.
 | Print from a web page | Yes: PDF, JPEG and PNG, on any CUPS printer, without JavaScript | No built-in printing. Its README describes "a web UI frontend for your scanner". A custom pipeline can run `lp`: its configuration page has an example. |
 | Scan from a web page | Yes: resolution, colors, source, PDF, PNG or JPEG, preview, area, feeder batches in one PDF | Yes: cropping, source, resolution, TIF, JPG, PNG, PDF and text with OCR, filters, multipage scanning |
 | Printer and scanner for the operating systems | Yes: IPP Everywhere and AirPrint printer, eSCL scanner | Its README does not mention an eSCL server. The AirSane project does that (not measured). |
-| Accounts and sign-in | Local accounts and OpenID Connect | The pages of its documentation on configuration, proxies and Docker do not mention sign-in or accounts |
-| Prices, quotas and usage reports | Yes | Not documented |
+| Accounts and sign-in | Local accounts and OpenID Connect | HTTP basic authentication, with the users in its configuration file. Its recipes page describes it. No accounts. |
+| Prices, quotas and usage reports | Yes | No |
 | Save scans to a folder for Paperless-ngx | **Save to folder** on the scan page | File actions and a script that watches the output folder, described on its integration page, which names paperless-ng. Pipelines are described in its README and on its configuration page, and its recipes page has an upload to Paperless-ngx. |
-| Interface languages | English and French | 15, listed in its README |
+| Interface languages | English and French | 17 in version 3.3.0: English, Greek and the 15 that its README lists |
 | Container privileges | A read-only root file system, no capabilities, user 65532 (`compose.yml`). A USB scanner needs only its device node. | Its Docker page calls `--privileged` the simple way to reach a scanner, says that it gives the container full root access to the host, and recommends sharing the scanner over the network instead. |
 
 ## What scanservjs does better
@@ -56,9 +56,9 @@ Its README lists these features. Where the list says nothing, recto has no equiv
   recto writes PDF, PNG and JPEG.
 - **Filters.** Autolevels, threshold and blur, with configurable overrides for formats and filters.
 - **Double-sided collation** for multipage scans.
-- **15 interface languages**: Arabic, Czech, Dutch, French, German, Hungarian, Italian, Mandarin,
-  Polish, Portuguese, Russian, Slovak, Spanish, Turkish and Ukrainian. recto has two, English and
-  French.
+- **17 interface languages** in version 3.3.0: English, Greek, and the 15 that its README lists
+  (Arabic, Czech, Dutch, French, German, Hungarian, Italian, Mandarin, Polish, Portuguese, Russian,
+  Slovak, Spanish, Turkish and Ukrainian). recto has two, English and French.
 - **Images for `armv7`**, besides `amd64` and `arm64`. recto ships `amd64` and `arm64` only.
 - **An OpenAPI description** with an explorer at `/api-docs`. The documentation of recto does not
   mention one.
@@ -78,7 +78,7 @@ Its README lists these features. Where the list says nothing, recto has no equiv
 
 | | |
 | --- | --- |
-| Date | 2026-12-20 |
+| Date | 2026-12-20. The unpacked sizes and the check of the reconstruction are from 2026-12-21. |
 | Machine | 8 `aarch64` cores, 9.7 GiB of memory, Debian 13, Linux 6.12 |
 | Docker | Engine 29.10.1, with the containerd image store |
 | Images | `ghcr.io/alixanneraud/recto:0.1.4`, `sbs20/scanservjs:v3.3.0`, `olbat/cupsd` pinned by digest |

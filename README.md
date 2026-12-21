@@ -223,13 +223,14 @@ CUPS container in both and virtual devices, recto 0.1.4 against scanservjs 3.3.0
 | recto or scanservjs image, compressed download | 60.5 MB | 212.1 MB |
 | Memory 60 s after the web interface answers, with CUPS | 21 to 41 MiB | 34 to 81 MiB |
 | Prints from the web page | Yes | No |
-| Sign-in, prices and quotas | Yes | Not documented |
+| Sign-in | Local accounts and OpenID Connect | HTTP basic authentication |
+| Prices and quotas | Yes | No |
 
 The times to start are close. The machine was loaded (load average 9 to 16), so the times are
 upper bounds. The unpacked size is 158.6 MB for recto and 645.8 MB for scanservjs.
 
 scanservjs does more than recto in some places. It writes text with OCR (Tesseract), applies
-filters, collates double-sided scans, has 15 interface languages (recto has 2), publishes `armv7`
+filters, collates double-sided scans, has 17 interface languages (recto has 2), publishes `armv7`
 images (recto ships `amd64` and `arm64`) and describes its API with OpenAPI. It does not print from
 the web page: a custom pipeline can run `lp`.
 
