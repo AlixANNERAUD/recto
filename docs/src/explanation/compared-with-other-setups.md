@@ -16,20 +16,21 @@ parts that differ.
 | --- | --- | --- |
 | Containers | 2 | 2 |
 | recto or scanservjs image, compressed download | 60.5 MB | 212.1 MB |
-| recto or scanservjs image, unpacked on disk | 223 MB | 895 MB |
+| recto or scanservjs image, unpacked | 158.6 MB | 645.8 MB |
 | CUPS image, compressed download (same in both) | 216.7 MB | 216.7 MB |
-| CUPS image, unpacked on disk (same in both) | 948 MB | 948 MB |
-| Both images, compressed download | 277.2 MB | 428.8 MB |
-| Both images, unpacked on disk | 1171 MB | 1843 MB |
+| CUPS image, unpacked (same in both) | 681.0 MB | 681.0 MB |
+| Both images, compressed download | 277.2 MB | 428.9 MB |
+| Both images, unpacked | 839.6 MB | 1326.8 MB |
 | Time until the web interface answers | 2.4 to 8.7 s (median 4.5 s, 3 runs) | 2.4 to 5.0 s (3 runs) and 21.0 s (1 earlier run, machine under heavy load) |
-| Memory 60 s after start, both containers | 21 to 41 MiB (2 to 6 MiB anonymous), 3 runs | 34 to 81 MiB (25 MiB anonymous), 3 runs, and 89 MiB (1 earlier run) |
+| Memory 60 s after the web interface answers, both containers | 21 to 41 MiB (2 to 6 MiB anonymous), 3 runs | 34 to 81 MiB (25 MiB anonymous in each run), 3 runs, and 89 MiB (1 earlier run) |
 
 The times and the memory of the two setups overlap from one run to the next. The clear
 difference is the size of the images. A web page for scanning only is as light at idle as recto.
 What recto adds is not measured here: it is in the table below.
 
-The sizes of the images are the sizes of the layers of the `linux/arm64` image. The unpacked
-size is the one that `docker images` shows.
+The sizes are those of the `linux/arm64` images. On `linux/amd64`, the compressed downloads are
+62.4 MB for recto, 213.2 MB for scanservjs and 219.1 MB for the CUPS image. The unpacked sizes
+for `linux/amd64` are not measured.
 
 ## What each part does
 
@@ -38,14 +39,31 @@ It is not a complete comparison.
 
 | | recto | scanservjs |
 | --- | --- | --- |
-| Print from a web page | Yes: PDF, JPEG and PNG, on any CUPS printer, without JavaScript | No. Its README describes "a web UI frontend for your scanner". |
+| Print from a web page | Yes: PDF, JPEG and PNG, on any CUPS printer, without JavaScript | No built-in printing. Its README describes "a web UI frontend for your scanner". A custom pipeline can run `lp`: its configuration page has an example. |
 | Scan from a web page | Yes: resolution, colors, source, PDF, PNG or JPEG, preview, area, feeder batches in one PDF | Yes: cropping, source, resolution, TIF, JPG, PNG, PDF and text with OCR, filters, multipage scanning |
 | Printer and scanner for the operating systems | Yes: IPP Everywhere and AirPrint printer, eSCL scanner | Its README does not mention an eSCL server. The AirSane project does that (not measured). |
 | Accounts and sign-in | Local accounts and OpenID Connect | The pages of its documentation on configuration, proxies and Docker do not mention sign-in or accounts |
 | Prices, quotas and usage reports | Yes | Not documented |
-| Save scans to a folder for Paperless-ngx | **Save to folder** on the scan page | Pipeline automation and file actions, described on its integration page |
-| Interface languages | English and French | Many, listed in its README |
+| Save scans to a folder for Paperless-ngx | **Save to folder** on the scan page | File actions and a script that watches the output folder, described on its integration page, which names paperless-ng. Pipelines are described in its README and on its configuration page, and its recipes page has an upload to Paperless-ngx. |
+| Interface languages | English and French | 15, listed in its README |
 | Container privileges | A read-only root file system, no capabilities, user 65532 (`compose.yml`). A USB scanner needs only its device node. | Its Docker page calls `--privileged` the simple way to reach a scanner, says that it gives the container full root access to the host, and recommends sharing the scanner over the network instead. |
+
+## What scanservjs does better
+
+Its README lists these features. Where the list says nothing, recto has no equivalent.
+
+- **Text output with OCR.** It writes text files with Tesseract, besides TIF, JPG, PNG and PDF.
+  recto writes PDF, PNG and JPEG.
+- **Filters.** Autolevels, threshold and blur, with configurable overrides for formats and filters.
+- **Double-sided collation** for multipage scans.
+- **15 interface languages**: Arabic, Czech, Dutch, French, German, Hungarian, Italian, Mandarin,
+  Polish, Portuguese, Russian, Slovak, Spanish, Turkish and Ukrainian. recto has two, English and
+  French.
+- **Images for `armv7`**, besides `amd64` and `arm64`. recto ships `amd64` and `arm64` only.
+- **An OpenAPI description** with an explorer at `/api-docs`. The documentation of recto does not
+  mention one.
+- **Pipelines and actions** that run your own code on each scan. recto offers **Save to folder**
+  on the scan page.
 
 ## What is not measured
 
@@ -54,7 +72,7 @@ It is not a complete comparison.
   work.
 - A real printer or scanner. The setup used the CUPS-PDF virtual printer and the SANE `test`
   backend for both projects.
-- `linux/amd64`. All runs were on `linux/arm64`.
+- `linux/amd64` run times, memory and unpacked sizes. All runs were on `linux/arm64`.
 
 ## Method and machine
 
@@ -63,9 +81,14 @@ It is not a complete comparison.
 | Date | 2026-12-20 |
 | Machine | 8 `aarch64` cores, 9.7 GiB of memory, Debian 13, Linux 6.12 |
 | Docker | Engine 29.10.1, with the containerd image store |
-| Images | `ghcr.io/alixanneraud/recto:latest` (0.1.4), `sbs20/scanservjs:v3.3.0`, `olbat/cupsd` pinned by digest |
+| Images | `ghcr.io/alixanneraud/recto:0.1.4`, `sbs20/scanservjs:v3.3.0`, `olbat/cupsd` pinned by digest |
 | recto setup | `compose.yml` of the repository with the files of the [first print and scan tutorial](../tutorials/first-print-and-scan.md) that enable SANE's `test` backend, on new volumes |
-| scanservjs setup | The same CUPS service, and `sbs20/scanservjs:v3.3.0` with the same SANE `test` backend enabled, without `--privileged` |
+| scanservjs setup | [`examples/comparison/compose-cups-scanservjs.yml`](https://github.com/AlixANNERAUD/recto/blob/main/examples/comparison/compose-cups-scanservjs.yml): the same CUPS service, and `sbs20/scanservjs:v3.3.0` with the same SANE `test` backend enabled, without `--privileged` |
+
+The compose file of the scanservjs setup is a reconstruction. The file that produced the numbers
+was not kept. The reconstruction starts, finds the virtual scanner (`scanimage -L` shows
+`test:0`) and answered on port 8080 after 3.1 s in one check on 2026-12-21. The numbers on this
+page were not produced with it.
 
 The machine was not idle. Other programs ran on it, its load average was between 9 and 16, and
 its swap was nearly full. The times are therefore upper bounds. Run the commands below on your
@@ -73,9 +96,13 @@ own machine before you rely on these numbers.
 
 How each value was obtained:
 
-- **Compressed size:** the sum of the `size` of the layers in the manifest of the `linux/arm64`
+- **Compressed size:** the sum of the `size` of the layers in the manifest of the platform's
   image, from `docker manifest inspect`.
-- **Unpacked size:** the `docker images` column for the image.
+- **Unpacked size:** the number of bytes of `docker export` of a container that was created and
+  never started (`docker create`, then `docker export <container> | wc -c`). It counts the files
+  of the image and the headers of the archive. The column `DISK USAGE` of `docker images` is
+  larger, because with the containerd image store it counts the compressed layers and the
+  unpacked layers.
 - **Time until the web interface answers:** the time between `docker compose up -d` and the first
   answer `200` of a poll every 100 ms to recto's `/health` or to the root page of scanservjs.
   CUPS starts in parallel, so this is not the time until printing works.
@@ -87,7 +114,8 @@ How each value was obtained:
 ## Reproduce
 
 For recto, follow the [first print and scan tutorial](../tutorials/first-print-and-scan.md) up to
-step 3, then time and measure:
+step 3. Add `RECTO_IMAGE=ghcr.io/alixanneraud/recto:0.1.4` to the `.env` file, so that the
+version is the one measured. Then time and measure:
 
 ```sh
 docker compose down -v
@@ -104,7 +132,24 @@ for c in $(docker compose ps -q); do
 done
 ```
 
-For the other setup, use a compose file with the `cups` service of `compose.yml` and a second
-service `image: sbs20/scanservjs:v3.3.0` that publishes port 8080, and poll
-`http://localhost:8080/` instead. The path of the control group is the one of `systemd` with
-cgroup version 2. Memory is in bytes.
+For the other setup, use the same commands with the file of the scanservjs setup. From the root of
+the repository:
+
+```sh
+export COMPOSE_FILE=examples/comparison/compose-cups-scanservjs.yml
+docker compose down -v
+start=$(date +%s.%N)
+docker compose up -d
+until curl -fs http://localhost:8080/ >/dev/null; do sleep 0.1; done
+```
+
+Then run the `awk` line and the `sleep 60` and `for` lines of the first block. The path of the
+control group is the one of `systemd` with cgroup version 2. Memory is in bytes.
+
+Unpacked size of an image:
+
+```sh
+container=$(docker create ghcr.io/alixanneraud/recto:0.1.4)
+docker export "$container" | wc -c
+docker rm "$container"
+```
