@@ -11,16 +11,22 @@ fn mode(path: &Path) -> u32 {
     std::fs::metadata(path).unwrap().permissions().mode() & 0o777
 }
 
+/// The `ring` provider, deprecated in rustls 0.23.48 for lack of post-quantum key exchange. The
+/// server uses the same provider, so the tests use it too.
+#[allow(deprecated)]
+fn client_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    Arc::new(rustls::crypto::ring::default_provider())
+}
+
 /// Whether a client trusting only `trusted` completes a handshake with `tls` for `name`.
 async fn handshake(tls: &LanTls, trusted: &[u8], name: &str) -> bool {
     let mut roots = RootCertStore::empty();
     roots.add(CertificateDer::from(trusted.to_vec())).unwrap();
-    let client =
-        ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .unwrap()
-            .with_root_certificates(roots)
-            .with_no_client_auth();
+    let client = ClientConfig::builder_with_provider(client_provider())
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_root_certificates(roots)
+        .with_no_client_auth();
     let (client_io, server_io) = tokio::io::duplex(64 * 1024);
     let acceptor = tls.acceptor();
     let connector = TlsConnector::from(Arc::new(client));
@@ -173,12 +179,11 @@ async fn connect_tls(
 ) -> tokio_rustls::client::TlsStream<tokio::net::TcpStream> {
     let mut roots = RootCertStore::empty();
     roots.add(CertificateDer::from(trusted.to_vec())).unwrap();
-    let client =
-        ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .unwrap()
-            .with_root_certificates(roots)
-            .with_no_client_auth();
+    let client = ClientConfig::builder_with_provider(client_provider())
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_root_certificates(roots)
+        .with_no_client_auth();
     let tcp = connect_from(address, from).await;
     let name = ServerName::try_from("127.0.0.1").unwrap();
     TlsConnector::from(Arc::new(client))

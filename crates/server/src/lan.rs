@@ -172,6 +172,11 @@ fn load(certificate: &Path, key: &Path) -> Result<LanTls, LanError> {
 }
 
 /// A TLS 1.2 and 1.3 server configuration on `ring`, without client certificates.
+///
+/// rustls 0.23.48 deprecates the `ring` provider because it has no post-quantum key exchange.
+/// `ring` has no replacement for it. This listener serves devices on the local network, so recto
+/// keeps `ring` and does not add `aws-lc-rs` as a second cryptography backend.
+#[allow(deprecated)]
 pub fn server_config(
     chain: Vec<CertificateDer<'static>>,
     key: PrivateKeyDer<'static>,
