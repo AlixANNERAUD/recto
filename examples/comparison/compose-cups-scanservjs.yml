@@ -1,0 +1,54 @@
+# The baseline of docs/src/explanation/compared-with-other-setups.md: a CUPS server and
+# scanservjs, with no recto. It is a reconstruction. The file that produced the measurements of
+# that page was not kept, so this one was written from the page and its numbers were not
+# produced with it.
+#
+# Run it from the root of the repository, then open http://localhost:8080:
+#
+#   docker compose -f examples/comparison/compose-cups-scanservjs.yml up -d
+#
+# scanservjs scans on SANE's `test` backend, a virtual scanner that returns test patterns. The two
+# files in sane/ enable it, as the first print and scan tutorial does for recto. The `cups`
+# service is the one of compose.yml, so that both setups use the same CUPS server. The `recto`
+# account that its entrypoint creates is not used here. Add a virtual printer with the command of
+# the tutorial, step 5.
+#
+# This file does not publish port 631 and does not use `privileged`.
+services:
+  scanservjs:
+    image: sbs20/scanservjs:v3.3.0
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./sane/dll.conf:/etc/sane.d/dll.conf:ro
+      - ./sane/test.conf:/etc/sane.d/test.conf:ro
+
+  cups:
+    image: olbat/cupsd:latest@sha256:3a9d7c319f4153c87e16db4edb6ef6c317aa7e71f8abe65c3419cc9aca851194
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        grep -q '^recto:' /etc/group || echo 'recto:x:65532:' >> /etc/group
+        grep -q '^recto:' /etc/passwd || echo 'recto:x:65532:65532:recto:/nonexistent:/usr/sbin/nologin' >> /etc/passwd
+        exec /usr/sbin/cupsd -f
+    volumes:
+      - cups-config:/etc/cups
+      - ../cups/cupsd.conf:/etc/cups/cupsd.conf:ro
+      - ../cups/cups-files.conf:/etc/cups/cups-files.conf:ro
+      - cups-spool:/var/spool/cups
+      - cups-socket:/run/cups
+
+# The fixed subnet that examples/cups/cupsd.conf allows to print, as in compose.yml.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.80.0/24
+
+volumes:
+  cups-config:
+  cups-spool:
+  cups-socket:
