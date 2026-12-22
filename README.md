@@ -262,3 +262,8 @@ and [RELEASING.md](RELEASING.md).
 ## Licence
 
 [Apache-2.0](LICENSE).
+
+---
+
+Developed by [Alix ANNERAUD](https://alix.anneraud.fr).
+The [project page](https://alix.anneraud.fr/projects/recto) explains the design choices.
