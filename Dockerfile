@@ -3,7 +3,7 @@
 # The build uses the toolchain pinned in mise.toml (Rust, cargo-leptos, wasm-bindgen), like CI.
 # The builder and the runtime share one Debian release so the binary links against the libsane
 # it will run with.
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS builder
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS builder
 
 # Updating mise means updating the checksums below (SHASUMS256.txt of its release).
 ARG MISE_VERSION=2026.10.18
@@ -65,7 +65,7 @@ FROM gcr.io/distroless/cc-debian13:nonroot@sha256:532c7a94f9e96ba9db75eb9388f422
 # Debian's libsane1 pulls in perl, systemd, gnupg and image codecs that nothing here loads, so SANE
 # is installed in this stage and only what recto and SANE load at run time goes to /rootfs, which
 # the image lays over the base.
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS rootfs
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS rootfs
 
 # sane-utils is only here for `scanimage -L` when diagnosing a scanner that does not show up.
 RUN apt-get update \
