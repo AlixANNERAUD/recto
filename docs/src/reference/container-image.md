@@ -25,7 +25,7 @@ The image is published to the GitHub Container Registry as `ghcr.io/alixanneraud
 | User | `65532:65532`, not root |
 | Ports | `8080`, and the LAN listener's when `RECTO_LAN_LISTEN_ADDRESS` is set, such as `8631` |
 | Health check | `/app/recto healthcheck` every 30 seconds, after a 20-second start period |
-| Size | About 57 MB to download and 150 MB unpacked on `arm64`, less on `amd64` |
+| Size | 0.1.4 on `arm64`: 60.5 MB to download and about 159 MB unpacked. 0.1.4 on `amd64`: 62.4 MB to download, unpacked size not measured. Unpacked means the size of the files of the image, counted with `docker export` of a created container: see [how it was measured](../explanation/compared-with-other-setups.md#method-and-machine). |
 
 The SANE packages are installed in a Debian 13 build stage, and only the files they load at run
 time are copied into the image, so their packages' other dependencies (Perl, systemd) stay out.

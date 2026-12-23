@@ -30,6 +30,20 @@ lightweight, self-hosted alternative to sharing printers from a desktop, and to 
 management for a handful of printers.
 
 <p align="center">
+  <img
+    src="docs/src/images/demonstration.gif"
+    width="880"
+    alt="A browser using recto for about 12 seconds: a PDF is sent to a printer, a preview of the scanner glass is drawn and a part of it is selected, the scan is made and saved to a folder, and the print job ends as printed."
+  ><br>
+  <sub>
+    recto 0.1.4 in a browser, in real time (<a href="docs/src/images/demonstration.webm">WebM</a>).
+    No physical device is attached: the printers are two CUPS-PDF virtual printers, which write
+    PDF files, and the scanner is SANE's <code>test</code> backend, which returns a test pattern.
+    This is the same kind of setup as in the <a href="https://alixanneraud.github.io/recto/tutorials/first-print-and-scan.html">first print and scan tutorial</a>.
+  </sub>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/src/images/scan-dark.png">
     <img
@@ -196,6 +210,33 @@ recto is not a print driver: CUPS prints and SANE scans, so a printer or scanner
 support is out of reach. It is not built for hundreds of printers, card readers at the printer
 or billing across sites; larger print management suites cover those. See the
 [issues](https://github.com/AlixANNERAUD/recto/issues) for what is planned next.
+
+## Compared with CUPS and scanservjs
+
+The usual setup is a CUPS server plus a web front end for scanning such as
+[scanservjs](https://github.com/sbs20/scanservjs). Measured on one `aarch64` machine, with the same
+CUPS container in both and virtual devices, recto 0.1.4 against scanservjs 3.3.0:
+
+| | recto | scanservjs |
+| --- | --- | --- |
+| Containers, with CUPS | 2 | 2 |
+| recto or scanservjs image, compressed download | 60.5 MB | 212.1 MB |
+| Memory 60 s after the web interface answers, with CUPS | 21 to 41 MiB | 34 to 81 MiB |
+| Prints from the web page | Yes | No |
+| Sign-in | Local accounts and OpenID Connect | HTTP basic authentication |
+| Prices and quotas | Yes | No |
+
+The times to start are close. The machine was loaded (load average 9 to 16), so the times are
+upper bounds. The unpacked size is 158.6 MB for recto and 645.8 MB for scanservjs.
+
+scanservjs does more than recto in some places. It writes text with OCR (Tesseract), applies
+filters, collates double-sided scans, has 17 interface languages (recto has 2), publishes `armv7`
+images (recto ships `amd64` and `arm64`) and describes its API with OpenAPI. It does not print from
+the web page: a custom pipeline can run `lp`.
+
+The method, the versions, the compose file of the scanservjs setup, the figures that are not
+measured and the commands to repeat it are in
+[Compared with a CUPS and scanservjs setup](https://alixanneraud.github.io/recto/explanation/compared-with-other-setups.html).
 
 ## Development
 
