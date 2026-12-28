@@ -86,7 +86,7 @@ sha2 = { version = "0.11.1", default-features = false }
 futures-core = { version = "0.3.34", default-features = false }
 # The XML of eSCL scanning (crates/scanning/src/escl): a pull parser that resolves namespaces,
 # never expands entities beyond the predefined ones and reports a DOCTYPE as an event to refuse.
-quick-xml = { version = "0.42.0", default-features = false }
+quick-xml = { version = "0.43.0", default-features = false }
 # The LAN listener's TLS (crates/server/src/lan.rs), on ring like every other TLS user in the
 # lockfile: aws-lc-rs would bring cmake and bindgen into the arm64 build.
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
