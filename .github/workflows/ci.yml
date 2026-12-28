@@ -34,7 +34,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends libsane-dev libsane1 libclang-dev pkg-config
-      - uses: jdx/mise-action@v5.2.10
+      - uses: jdx/mise-action@v5.7.0
       - uses: Swatinem/rust-cache@v2.9.3
       - run: mise run lint
       - run: mise run doc
@@ -70,7 +70,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends libsane-dev libsane1 libclang-dev pkg-config
-      - uses: jdx/mise-action@v5.2.10
+      - uses: jdx/mise-action@v5.7.0
       - uses: Swatinem/rust-cache@v2.9.3
         with:
           key: postgres
@@ -88,7 +88,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends libsane-dev libsane1 libclang-dev pkg-config
-      - uses: jdx/mise-action@v5.2.10
+      - uses: jdx/mise-action@v5.7.0
       - uses: Swatinem/rust-cache@v2.9.3
         with:
           key: coverage
@@ -103,7 +103,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       # Pull requests from forks and Dependabot get no secrets, and the owner may not have added
       # CODECOV_TOKEN yet: the upload only fails the job when a token was there to use.
-      - uses: codecov/codecov-action@v7.1.1
+      - uses: codecov/codecov-action@v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: lcov.info
